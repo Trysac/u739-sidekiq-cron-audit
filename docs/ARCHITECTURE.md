@@ -1,32 +1,18 @@
 # Architecture
 
-## Purpose
+`Trysac::SidekiqCronAudit` is a pure Ruby library over Fugit (cron parsing and next runs) and Rake (the optional task). It uses only the standard library plus these gems.
 
-The gem `u739-sidekiq-cron-audit` is a small, dependency-free Ruby library: Checks Sidekiq cron schedules for duplicates, overlaps, missing classes, time zone traps and runs that did not happen on time
+| File | Role |
+|---|---|
+| `schedule_file.rb` | size, depth and task limits; `YAML.safe_load`; repeated keys found on the Psych AST |
+| `schedule.rb` | cron parsing and run computation; schedule signature = first 100 runs after a fixed date |
+| `dst.rb` | TZInfo transitions in the next 366 days; naive local-time cron matched against the skipped or repeated interval |
+| `cron_audit.rb` | `check`, `check_file`, `drift` |
+| `problem.rb`, `report.rb` | immutable result types `Problem` and `Report` |
+| `rake_task.rb` | `cron:audit[path]`; the only place a clock is read |
 
-## Shape
+Limits: 1 MB of YAML, 10,000 tasks, nesting depth 32, 10,000 due runs per task for drift, 1,500 runs per task for crowding. Every error derives from `Error` and has a stable `code`.
 
-```text
-caller code --> require "trysac/sidekiq_cron_audit" (lib/trysac/sidekiq_cron_audit.rb)
-                    |
-                    +-- module Trysac::SidekiqCronAudit (lib/trysac/sidekiq_cron_audit/)
-                          +-- modules with pure module functions; no I/O, no global mutable state
-                          +-- @api private helpers (optional)
-```
+Crowding is evaluated in UTC over the 24 hours after `now`.
 
-- **Public API**: every public module, class, constant and method under `lib/` that is not marked
-  `@api private`. Private helpers may change without a major version.
-- **Errors**: invalid input raises an `ArgumentError` subclass of the library (such as
-  `BlankInputError`) documented with `@raise`. The library never prints, exits, monkey-patches
-  core classes or changes global state.
-- **Side effects**: none. If a feature needs I/O, accept an IO object, a string or a small duck
-  type instead of opening files, and record the choice in an ADR.
-
-## Quality contract
-
-`scripts/check.rb` is the single definition of the gates; `fabrica.json` tells the factory and CI
-how to run it. See [TESTING.md](TESTING.md).
-
-## Decisions
-
-Architecture decisions are recorded in [decisions/](decisions/) as numbered ADRs.
+The public API is `CronAudit.check`, `CronAudit.check_file`, `CronAudit.drift`, and the result types `Problem` and `Report`.

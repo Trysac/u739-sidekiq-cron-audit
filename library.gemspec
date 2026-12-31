@@ -26,4 +26,8 @@ Gem::Specification.new do |spec|
 
   spec.files = Dir["lib/**/*.{rb,js}", "CHANGELOG.md", "LICENSE", "README.md"]
   spec.require_paths = ["lib"]
+
+  spec.add_dependency "fugit", ">=1.11", "<2"
+
+  spec.add_dependency "rake", ">=13", "<14"
 end
