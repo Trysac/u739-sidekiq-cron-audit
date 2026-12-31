@@ -1,0 +1,8 @@
+sync_a:
+  class: SyncJob
+  cron: "*/5 * * * *"
+  args: [1]
+  queue: default
+report_b:
+  class: ReportJob
+  cron: "30 3 * * * UTC"

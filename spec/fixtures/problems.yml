@@ -1,0 +1,11 @@
+sync_a:
+  class: SyncJob
+  cron: "*/5 * * * *"
+  args: [1]
+sync_b:
+  class: SyncJob
+  cron: "*/5 * * * *"
+  args: [1]
+nightly:
+  class: NightlyJob
+  cron: "61 * * * *"

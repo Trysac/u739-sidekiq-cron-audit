@@ -11,6 +11,8 @@ group :development do
   gem "rspec", "~> 3.13"
   gem "rubocop", "~> 1.81"
   gem "rubocop-rspec", "~> 3.7"
+  gem "sidekiq-cron", ">=2.3", "<3"
   gem "simplecov", "~> 1.4"
+  gem "tzinfo-data", ">=1.2025", "<2"
   gem "yard", "~> 0.9"
 end

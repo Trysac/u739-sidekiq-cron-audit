@@ -1,0 +1,11 @@
+# Schedule with a repeated key
+
+sync_a:
+  class: SyncJob
+  cron: "*/5 * * * *"
+other:
+  class: OtherJob
+  cron: "0 * * * *"
+sync_a:
+  class: SyncJob
+  cron: "0 0 * * *"
