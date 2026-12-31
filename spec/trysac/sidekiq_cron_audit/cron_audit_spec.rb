@@ -126,7 +126,7 @@ RSpec.describe Trysac::SidekiqCronAudit::CronAudit do
     end
 
     it "lets the limit be lowered" do
-      expect(audit(crowded_yaml(4), crowded_limit: 3).first).to start_with("crowded 00:00 job_00")
+      expect(audit(crowded_yaml(4), crowded_limit: 3)).to eq(["crowded 00:00 job_00, job_01, job_02, job_03"])
     end
   end
 
@@ -312,6 +312,23 @@ RSpec.describe Trysac::SidekiqCronAudit::CronAudit do
     it "returns none for a bad zone or no zone" do
       expect(dst.problems("n", "30 2 * * * Nowhere/Land", now)).to eq([])
       expect(dst.problems("n", "30 2 * * *", now)).to eq([])
+    end
+
+    it "returns none for a task that runs in every hour" do
+      ["*/5 * * * *", "0 * * * *", "0 */1 * * *", "15 0-23 * * *"].each do |cron|
+        expect(dst.problems("n", "#{cron} America/New_York", now)).to eq([]), cron
+      end
+    end
+
+    it "still reports a task that skips some hours" do
+      kinds = dst.problems("n", "30 1-3 * * * America/New_York", now).map(&:kind)
+      expect(kinds).to eq(%w[dst-skip dst-repeat])
+    end
+
+    it "returns none for a zone that never changes the clock" do
+      %w[UTC Etc/GMT+5 Asia/Tokyo].each do |zone|
+        expect(dst.problems("n", "30 2 * * * #{zone}", now)).to eq([]), zone
+      end
     end
   end
 end

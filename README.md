@@ -34,7 +34,7 @@ This prints `duplicate a, b`.
 | `duplicate a, b` | same class, arguments and schedule (equal next 100 runs from a fixed date) |
 | `missing-class name: Klass` | class not in `known_classes:` |
 | `invalid-cron name: expr` | expression Fugit (used by Sidekiq::Cron) rejects |
-| `dst-skip DATE` / `dst-repeat DATE` | a run falls in a skipped or repeated local hour |
+| `dst-skip DATE` / `dst-repeat DATE` | a run falls in a skipped or repeated local hour; tasks that run in every hour are not reported |
 | `crowded HH:MM names` | more than `crowded_limit:` (default 10) tasks in one minute |
 | `duplicate-key name: lines 3 and 9` | a repeated YAML key |
 | `drift 420 s` / `missed 11:00:00` | from `CronAudit.drift` with a log of real runs |

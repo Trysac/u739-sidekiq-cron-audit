@@ -15,17 +15,22 @@ module Trysac
       # @param expression [String] cron expression, with the time zone as last field
       # @param now [Time] start of the window, given by the caller
       # @return [Array<Problem>] dst-skip and dst-repeat problems; empty without a time zone
+      #   and for a task that runs in every hour
       def self.problems(name, expression, now)
         tokens = expression.to_s.split
         return [] if tokens.size < 6 || !tokens.last.match?("[A-Za-z]")
 
         zone = EtOrbi.get_tzone(tokens.last)
         naive = Schedule.parse_in_utc(tokens[0...-1].join(" "))
-        return [] unless zone && naive
+        return [] unless zone && skips_hours?(naive)
 
         transitions(zone, now).filter_map { |transition| transition_problem(name, naive, transition) }
-      rescue StandardError
-        []
+      end
+
+      # A task that runs in every hour of the day also runs around the clock change, so it is no trap.
+      def self.skips_hours?(cron)
+        hours = cron&.hours
+        !hours.nil? && hours.uniq.size < 24
       end
 
       def self.transitions(zone, now)
@@ -57,7 +62,7 @@ module Trysac
         (first...high).step(60).find { |second| naive.match?(Time.at(second).utc) }
       end
 
-      private_class_method :transitions, :transition_problem, :first_match, :build
+      private_class_method :skips_hours?, :transitions, :transition_problem, :first_match, :build
     end
   end
 end
